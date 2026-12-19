@@ -1,0 +1,17 @@
+{
+  "short_name": "SafeSignal",
+  "name": "SafeSignal: Personal Safety & Emergency Response",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f2",
+  "theme_color": "#2e4734",
+  "description": "Check-in timer, covert AI multilingual phrase SOS, calculator disguise, and Vashi OpenStreetMap safe routes.",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

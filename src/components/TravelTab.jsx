@@ -289,7 +289,7 @@ export default function TravelTab({
         <span className="inline-block rounded-full border border-[#cde0ce] bg-[#eaf1ea] px-3 py-0.5 text-[11px] font-semibold text-[#2e4734]">
           Journey Shield
         </span>
-        <h1 className="mt-1 font-serif-display text-2xl font-bold text-[#18231b]">
+        <h1 className="mt-1 font-serif-display text-[26px] font-bold text-[#18231b]">
           Travel Plan &amp; Live Check-In Timer
         </h1>
       </div>
@@ -524,7 +524,7 @@ export default function TravelTab({
               {/* 1. Route & Safety Check */}
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-serif-display text-lg font-bold text-[#18231b]">
+                  <h2 className="font-serif-display text-xl font-bold text-[#18231b]">
                     1. Route &amp; Safety Check
                   </h2>
                   <select
@@ -557,7 +557,7 @@ export default function TravelTab({
                       value={origin.name}
                       onChange={(e) => handleLandmarkTextChange('origin', e.target.value)}
                       placeholder="Type landmark or click map"
-                      className="w-full rounded-xl border border-[#d5ded5] bg-white px-3 py-2 text-xs text-[#18231b]"
+                      className="w-full rounded-xl border border-[#d5ded5] bg-white px-3.5 py-2.5 text-sm text-[#18231b]"
                     />
                   </div>
                   <div>
@@ -569,7 +569,7 @@ export default function TravelTab({
                       value={destination.name}
                       onChange={(e) => handleLandmarkTextChange('destination', e.target.value)}
                       placeholder="Type landmark or click map"
-                      className="w-full rounded-xl border border-[#d5ded5] bg-white px-3 py-2 text-xs text-[#18231b]"
+                      className="w-full rounded-xl border border-[#d5ded5] bg-white px-3.5 py-2.5 text-sm text-[#18231b]"
                     />
                   </div>
                 </div>
@@ -634,7 +634,7 @@ export default function TravelTab({
 
               {/* 2. Arrival Time & Escalation Window */}
               <div className="space-y-3 border-t border-[#e5ece5] pt-4">
-                <h2 className="font-serif-display text-lg font-bold text-[#18231b]">
+                <h2 className="font-serif-display text-xl font-bold text-[#18231b]">
                   2. Arrival Time &amp; Escalation Window
                 </h2>
 
@@ -728,7 +728,7 @@ export default function TravelTab({
 
               {/* 3. Voice SOS Phrase & Private Trip Details */}
               <div className="space-y-3 border-t border-[#e5ece5] pt-4">
-                <h2 className="font-serif-display text-lg font-bold text-[#18231b]">
+                <h2 className="font-serif-display text-xl font-bold text-[#18231b]">
                   3. Voice SOS Phrase &amp; Private Trip Details
                 </h2>
 
@@ -915,7 +915,7 @@ export default function TravelTab({
           {/* Nearest Help Spot & 24h Safe Places */}
           <div className="space-y-3 rounded-3xl border border-[#dce4dc] bg-white/95 p-5 shadow-lg backdrop-blur-md">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-serif-display text-lg font-bold text-[#18231b]">
+              <h2 className="font-serif-display text-xl font-bold text-[#18231b]">
                 Nearest Help Spot &amp; 24h Safe Places
               </h2>
               <span className="rounded-full border border-[#cde0ce] bg-[#eaf1ea] px-3 py-1 text-[11px] font-semibold text-[#233828]">

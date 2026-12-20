@@ -40,8 +40,8 @@ export default function SettingsTab({
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-serif-display text-2xl font-bold text-[#18231b]">
-          Trusted Contacts, Dual PIN &amp; Privacy
+        <h1 className="font-serif-display text-[26px] font-bold text-[#18231b]">
+          Emergency Contacts, Dual PINs &amp; Data Controls
         </h1>
         <button
           type="button"
@@ -133,7 +133,7 @@ export default function SettingsTab({
           {/* Normal PIN & Duress PIN */}
           <div className="space-y-3">
             <div>
-              <h2 className="font-serif-display text-lg font-bold text-[#18231b]">
+              <h2 className="font-serif-display text-xl font-bold text-[#18231b]">
                 Normal PIN &amp; Duress PIN
               </h2>
               <p className="mt-1 text-xs text-[#4f6152]">
@@ -188,7 +188,7 @@ export default function SettingsTab({
 
           {/* Privacy & Data Sovereignty */}
           <div className="space-y-3 border-t border-[#e5ece5] pt-4">
-            <h2 className="font-serif-display text-lg font-bold text-[#18231b]">
+            <h2 className="font-serif-display text-xl font-bold text-[#18231b]">
               Privacy &amp; Data Sovereignty
             </h2>
 

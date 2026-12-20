@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   AlertCircle,
   MapPin,
-  Presentation,
   ArrowRight,
   ArrowLeft,
 } from 'lucide-react';
@@ -90,7 +89,7 @@ function ContactFields({ title, badge, contact, onChange }) {
   );
 }
 
-export default function AuthGate({ onAuthenticated, onOpenPitchDeck }) {
+export default function AuthGate({ onAuthenticated }) {
   const [mode, setMode] = useState('login'); // 'login' | 'signup'
   const [signupStep, setSignupStep] = useState(1);
   const [showPassword, setShowPassword] = useState(false);
@@ -301,19 +300,10 @@ export default function AuthGate({ onAuthenticated, onOpenPitchDeck }) {
             <Shield className="h-5 w-5" />
           </div>
           <div>
-            <span className="font-serif-display text-lg font-bold text-[#18231b]">SafeSignal</span>
-            <p className="text-[11px] text-[#4b5c4e]">Personal Safety &amp; Check-In Network</p>
+            <span className="font-serif-display text-xl font-bold text-[#18231b]">SafeSignal</span>
+            <p className="text-xs text-[#4b5c4e]">Personal Safety &amp; Check-In Network</p>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={onOpenPitchDeck}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#cfd9cf] bg-white/90 px-3 py-2 text-xs font-semibold text-[#233828] shadow-sm hover:bg-[#edf3ed]"
-        >
-          <Presentation className="h-3.5 w-3.5 text-[#2e4734]" />
-          Judges Deck
-        </button>
       </div>
 
       {/* Crisp White Editorial Card Matching Screenshot */}
@@ -361,7 +351,7 @@ export default function AuthGate({ onAuthenticated, onOpenPitchDeck }) {
         {mode === 'login' ? (
           <form onSubmit={handleLoginSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#18231b]">
+              <label className="mb-1.5 block text-sm font-semibold text-[#18231b]">
                 Email Address
               </label>
               <input
@@ -374,7 +364,7 @@ export default function AuthGate({ onAuthenticated, onOpenPitchDeck }) {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#18231b]">Password</label>
+              <label className="mb-1.5 block text-sm font-semibold text-[#18231b]">Password</label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}

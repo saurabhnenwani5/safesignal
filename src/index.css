@@ -1,15 +1,21 @@
 @import "tailwindcss";
 
 @layer base {
+  html {
+    font-size: 16px;
+  }
+
   body {
     font-family: "Plus Jakarta Sans", "Inter", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent;
     color: #18231b;
+    font-size: 14px;
+    line-height: 1.5;
   }
 
   h1, h2, h3, .font-serif-display {
-    font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
-    letter-spacing: -0.015em;
+    font-family: Georgia, "Times New Roman", "Source Serif 4", serif;
+    letter-spacing: -0.01em;
   }
 
   code, kbd, .font-mono {

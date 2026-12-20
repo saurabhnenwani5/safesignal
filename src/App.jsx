@@ -6,7 +6,6 @@ import {
   MapPin,
   Users,
   Radio,
-  Presentation,
   BellRing,
   CheckCircle2,
   X,
@@ -21,7 +20,6 @@ import CommunityTab from './components/CommunityTab';
 import SettingsTab from './components/SettingsTab';
 import TrustedPortalTab from './components/TrustedPortalTab';
 import CalculatorDisguise from './components/CalculatorDisguise';
-import PitchDeckModal from './components/PitchDeckModal';
 import SafetyCardModal from './components/SafetyCardModal';
 import { INITIAL_REPORTS, INITIAL_SAFE_SPOTS, PUNE_CENTER } from './data/mockData';
 import {
@@ -44,7 +42,6 @@ const TABS = [
 export default function App() {
   const [user, setUser] = useState(() => loadStoredUser());
   const [activeTab, setActiveTab] = useState('home');
-  const [showPitchDeck, setShowPitchDeck] = useState(false);
   const [showSafetyCard, setShowSafetyCard] = useState(false);
   const [showSOSConfirm, setShowSOSConfirm] = useState(false);
   const [calculatorMode, setCalculatorMode] = useState(false);
@@ -301,13 +298,7 @@ export default function App() {
 
       <div className="relative z-10">
         {!user ? (
-          <>
-            <AuthGate
-              onAuthenticated={handleAuthenticated}
-              onOpenPitchDeck={() => setShowPitchDeck(true)}
-            />
-            {showPitchDeck && <PitchDeckModal onClose={() => setShowPitchDeck(false)} />}
-          </>
+          <AuthGate onAuthenticated={handleAuthenticated} />
         ) : (
           <>
             {/* Top Editorial Navigation Bar */}
@@ -389,15 +380,6 @@ export default function App() {
                     <span className="hidden sm:inline">
                       {calculatorMode ? 'Exit Calculator' : 'Calculator Disguise'}
                     </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowPitchDeck(true)}
-                    className="hidden items-center gap-1 rounded-xl border border-[#d5ded5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#18231b] hover:bg-[#f3f6f2] sm:inline-flex"
-                  >
-                    <Presentation className="h-3.5 w-3.5 text-[#2e4734]" />
-                    Deck
                   </button>
                 </div>
               </div>
@@ -599,8 +581,6 @@ export default function App() {
                 onLogAction={(msg) => pushLog(msg, 'info')}
               />
             )}
-
-            {showPitchDeck && <PitchDeckModal onClose={() => setShowPitchDeck(false)} />}
           </>
         )}
       </div>

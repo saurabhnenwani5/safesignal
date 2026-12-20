@@ -77,9 +77,9 @@ export default function PitchDeckModal({ onClose }) {
                   SafeSignal: Check In, or Someone You Trust Knows
                 </h3>
                 <p className="mt-1 text-sm text-[#354839]">
-                  Unifies proactive check-in timers, Vashi OpenStreetMap safe corridors, covert
-                  multilingual voice triggers, and offline SMS fallback into one privacy-first web
-                  &amp; mobile platform.
+                  Unifies proactive check-in timers, Pune OpenStreetMap safe corridors, covert
+                  multilingual voice triggers, and offline SMS + ERSS 112 support into one
+                  privacy-first web &amp; mobile platform.
                 </p>
               </div>
 
@@ -92,10 +92,10 @@ export default function PitchDeckModal({ onClose }) {
                   </p>
                 </div>
                 <div className="rounded-2xl border border-[#dce4dc] bg-[#f8faf7] p-4">
-                  <h4 className="text-xs font-bold text-[#2e4734]">2. Vashi Safe Map</h4>
+                  <h4 className="text-xs font-bold text-[#2e4734]">2. Pune Safe Map</h4>
                   <p className="mt-1 text-xs text-[#4f6152]">
-                    Real Leaflet OpenStreetMap routes from Fr. Agnel Polytechnic to Home in Vashi
-                    with 24h safe spots.
+                    Real Leaflet OpenStreetMap routes across Pune with 24h medicals &amp; lit safe
+                    spots.
                   </p>
                 </div>
                 <div className="rounded-2xl border border-[#dce4dc] bg-[#f8faf7] p-4">
@@ -129,7 +129,7 @@ export default function PitchDeckModal({ onClose }) {
                     Intelligent Alert Prioritization
                   </h4>
                   <p className="mt-1 text-xs text-[#354839]">
-                    Ranks Vashi alerts by distance, severity, temporal decay, and Campus/NGO
+                    Ranks Pune alerts by distance, severity, temporal decay, and Campus/NGO
                     verification.
                   </p>
                 </div>

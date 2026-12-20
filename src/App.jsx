@@ -1,29 +1,29 @@
 import { useEffect, useState } from 'react';
 import {
   Shield,
+  Home,
   Navigation,
-  Map,
+  MapPin,
   Users,
-  WifiOff,
-  Settings,
+  Radio,
   Presentation,
   BellRing,
   CheckCircle2,
   X,
-  Activity,
   AlertTriangle,
   PhoneCall,
   Calculator,
 } from 'lucide-react';
 import AuthGate from './components/AuthGate';
+import HomeTab from './components/HomeTab';
 import TravelTab from './components/TravelTab';
-import MapTab from './components/MapTab';
 import CommunityTab from './components/CommunityTab';
-import OfflineTab from './components/OfflineTab';
 import SettingsTab from './components/SettingsTab';
+import TrustedPortalTab from './components/TrustedPortalTab';
 import CalculatorDisguise from './components/CalculatorDisguise';
 import PitchDeckModal from './components/PitchDeckModal';
-import { INITIAL_REPORTS, VASHI_HOME_PRESETS } from './data/mockData';
+import SafetyCardModal from './components/SafetyCardModal';
+import { INITIAL_REPORTS, INITIAL_SAFE_SPOTS, PUNE_CENTER } from './data/mockData';
 import {
   loadStoredLogs,
   loadStoredReports,
@@ -34,31 +34,31 @@ import {
 } from './utils/storage';
 
 const TABS = [
-  { id: 'travel', label: 'Plan & Travel', icon: Navigation },
-  { id: 'map', label: 'Vashi Map', icon: Map },
-  { id: 'community', label: 'Reports', icon: Users },
-  { id: 'offline', label: 'Offline / 112', icon: WifiOff },
-  { id: 'settings', label: 'Contacts & PIN', icon: Settings },
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'travel', label: 'Travel Plan', icon: Navigation },
+  { id: 'community', label: 'Community & Safe Spots', icon: MapPin },
+  { id: 'settings', label: 'Contacts & Privacy', icon: Users },
+  { id: 'portal', label: 'Trusted Portal', icon: Radio },
 ];
 
 export default function App() {
   const [user, setUser] = useState(() => loadStoredUser());
-  const [activeTab, setActiveTab] = useState('travel');
+  const [activeTab, setActiveTab] = useState('home');
   const [showPitchDeck, setShowPitchDeck] = useState(false);
-  const [showLogDrawer, setShowLogDrawer] = useState(false);
+  const [showSafetyCard, setShowSafetyCard] = useState(false);
   const [showSOSConfirm, setShowSOSConfirm] = useState(false);
   const [calculatorMode, setCalculatorMode] = useState(false);
 
   const [reports, setReports] = useState(() => loadStoredReports(INITIAL_REPORTS));
+  const [safeSpots, setSafeSpots] = useState(INITIAL_SAFE_SPOTS);
   const [logs, setLogs] = useState(() => loadStoredLogs());
   const [toast, setToast] = useState(null);
 
   const [activeTrip, setActiveTrip] = useState(null);
   const [escalationState, setEscalationState] = useState('monitoring');
-  const [batteryLevel, setBatteryLevel] = useState(78);
+  const [batteryLevel, setBatteryLevel] = useState(82);
   const [smartSignals, setSmartSignals] = useState({ drift: false, longStop: false });
-  const [liveCoords, setLiveCoords] = useState({ lat: 19.0751, lng: 72.9917 });
-  const [homeLocation, setHomeLocation] = useState(VASHI_HOME_PRESETS[0]);
+  const [liveCoords, setLiveCoords] = useState({ lat: PUNE_CENTER[0], lng: PUNE_CENTER[1] });
 
   useEffect(() => {
     if (!user || !navigator.geolocation) return;
@@ -99,8 +99,9 @@ export default function App() {
   const handleAuthenticated = (authenticatedUser) => {
     saveStoredUser(authenticatedUser);
     setUser(authenticatedUser);
+    setActiveTab('home');
     pushLog(
-      `Welcome ${authenticatedUser.fullName}. Primary + 2 contacts verified & cached offline.`,
+      `Signed in as ${authenticatedUser.fullName}. Normal PIN: ${authenticatedUser.normalPin} | Duress PIN: ${authenticatedUser.duressPin}`,
       'success'
     );
   };
@@ -109,8 +110,11 @@ export default function App() {
     setActiveTrip(trip);
     setEscalationState('monitoring');
     setSmartSignals({ drift: false, longStop: false });
+    if (trip.origin) {
+      setLiveCoords({ lat: trip.origin.lat, lng: trip.origin.lng });
+    }
     pushLog(
-      `Protected journey started to ${trip.destination}. Watchdog active (1st ${trip.firstClock}, All ${trip.allClock}).`,
+      `Protected journey started: ${trip.originName} → ${trip.destName}. Share Token: ${trip.shareToken}`,
       'success'
     );
   };
@@ -123,9 +127,16 @@ export default function App() {
     pushLog(
       hadDelay
         ? 'Late check-in completed — All-Clear sent to your 3 contacts.'
-        : 'Safe arrival confirmed. Live location sharing paused.',
+        : 'Arrival confirmed safely. Live location sharing paused.',
       'success'
     );
+  };
+
+  const handleStopAndWipeTrip = () => {
+    setActiveTrip(null);
+    setEscalationState('monitoring');
+    setSmartSignals({ drift: false, longStop: false });
+    pushLog('Journey stopped & active trip telemetry wiped.', 'info');
   };
 
   const handleExtendTrip = (extraMin) => {
@@ -150,48 +161,53 @@ export default function App() {
     );
   };
 
+  const handleAdvanceGPS = (origin, destination) => {
+    if (!origin || !destination) return;
+    setLiveCoords((prev) => ({
+      lat: prev.lat + (destination.lat - prev.lat) * 0.35,
+      lng: prev.lng + (destination.lng - prev.lng) * 0.35,
+    }));
+    pushLog('Simulated GPS telemetry advanced along Pune route.', 'info');
+  };
+
   const handleSimulateStage = (stage) => {
     setEscalationState(stage);
-    const primary = user.contacts?.[0]?.name || 'Emergency Contact 1';
+    const primary = user.contacts?.[0]?.name || 'Contact 1';
     if (stage === 'reminder') {
       pushLog('5-Minute Check-In Reminder sent to your device.', 'info');
     } else if (stage === 'first_delay') {
-      pushLog(`1st Delay: ${primary} prompted to call you and confirm status.`, 'warning');
+      pushLog(`Stage 1 Delay: ${primary} asked to call you and confirm status.`, 'warning');
     } else if (stage === 'second_delay') {
-      pushLog('2nd Delay: Escalated live location & trip details to ALL 3 contacts.', 'danger');
+      pushLog('Stage 2 Delay: Escalated live search circle & trip details to ALL 3 contacts.', 'danger');
     }
   };
 
   const handlePrimaryContactDecision = (decision) => {
     if (decision === 'ok') {
       setEscalationState('monitoring');
-      pushLog('Primary contact confirmed you are OK. Escalation paused.', 'success');
+      pushLog('Contact 1 confirmed user is OK. Escalation paused.', 'success');
     } else if (decision === 'wait10') {
       setEscalationState('monitoring');
-      pushLog('Primary contact granted +10 min grace window.', 'info');
+      pushLog('Contact 1 granted +10 min grace window.', 'info');
     } else {
       setEscalationState('second_delay');
-      pushLog('Primary contact escalated immediately -> ALL 3 contacts alerted.', 'danger');
+      pushLog('Contact 1 escalated immediately -> ALL 3 contacts alerted.', 'danger');
     }
   };
 
   const handleSimulateLowBattery = () => {
-    setBatteryLevel(15);
+    setBatteryLevel(14);
     pushLog(
-      `15% Battery: Automated SMS breadcrumb queued for ${user.contacts?.[0]?.name}.`,
+      `14% Battery Alert: Offline SMS breadcrumb prepared for ${user.contacts?.[0]?.name}.`,
       'warning'
     );
   };
 
   const handleToggleSmartSignal = (key) => {
-    if (key === 'reset') {
-      setSmartSignals({ drift: false, longStop: false });
-      return;
-    }
     setSmartSignals((prev) => {
       const next = { ...prev, [key]: !prev[key] };
       if (next.drift && next.longStop) {
-        pushLog('Smart Journey: 2 signals detected. Private check triggered.', 'warning');
+        pushLog('Smart Journey: Route drift + unscheduled stop detected. Private check sent.', 'warning');
       }
       return next;
     });
@@ -204,7 +220,12 @@ export default function App() {
 
   const handleAddReport = (rep) => {
     updateReportsList([rep, ...reports]);
-    pushLog(`Anonymous report published for ${rep.area}.`, 'info');
+    pushLog(`Anonymous report posted: ${rep.title}`, 'info');
+  };
+
+  const handleAddSafeSpot = (spot) => {
+    setSafeSpots((prev) => [spot, ...prev]);
+    pushLog(`Added 24h Safe Spot: ${spot.name}`, 'success');
   };
 
   const handleCorroborate = (id) => {
@@ -221,18 +242,22 @@ export default function App() {
         return {
           ...r,
           looksClearCount: nextClear,
+          verification: nextClear >= 2 ? 'cleared' : r.verification,
           status: nextClear >= 2 ? 'Cleared' : r.status,
         };
       })
     );
-    pushLog('Incident status updated ("Looks clear now").', 'success');
+    pushLog('Incident updated ("Looks clear now").', 'success');
   };
 
-  const handleVerifyTrusted = (id) => {
+  const handleToggleVerify = (id) => {
     updateReportsList(
-      reports.map((r) => (r.id === id ? { ...r, verification: 'Campus Security Verified' } : r))
+      reports.map((r) =>
+        r.id === id
+          ? { ...r, verification: r.verification === 'verified' ? 'unverified' : 'verified' }
+          : r
+      )
     );
-    pushLog('Report verified by Trusted Community Network partner.', 'success');
   };
 
   const handleUpdateUser = (updatedUser) => {
@@ -258,9 +283,12 @@ export default function App() {
     setUser(null);
   };
 
+  const escalationStageNum =
+    escalationState === 'second_delay' ? 2 : escalationState === 'first_delay' ? 1 : 0;
+
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-[#edf2ec] text-[#18231b]">
-      {/* Misty Forest Background Image + Soft Sage-Light Readability Veil */}
+      {/* Misty Forest Background Image + Soft Sage Readability Veil */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 bg-cover bg-center bg-no-repeat"
@@ -283,9 +311,16 @@ export default function App() {
         ) : (
           <>
             {/* Top Editorial Navigation Bar */}
-            <header className="sticky top-0 z-30 border-b border-[#d5ded5] bg-white/85 backdrop-blur-md">
-              <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-                <div className="flex items-center gap-2.5">
+            <header className="sticky top-0 z-30 border-b border-[#d5ded5] bg-white/88 backdrop-blur-md">
+              <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCalculatorMode(false);
+                    setActiveTab('home');
+                  }}
+                  className="flex items-center gap-2.5 text-left"
+                >
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2e4734] text-white">
                     <Shield className="h-4 w-4" />
                   </div>
@@ -293,15 +328,13 @@ export default function App() {
                     <span className="font-serif-display text-base font-bold text-[#18231b]">
                       SafeSignal
                     </span>
-                    <p className="text-[11px] text-[#4f6152]">
-                      {user.fullName} • {user.contacts?.[0]?.name} + 2 Contacts
-                    </p>
+                    <p className="text-[11px] text-[#4f6152]">Forest-Calm Personal Safety</p>
                   </div>
-                </div>
+                </button>
 
-                {/* Desktop Tab Navigation */}
+                {/* Desktop 5-Tab Navigation */}
                 {!calculatorMode && (
-                  <nav className="hidden items-center gap-1 rounded-2xl bg-[#f3f6f2] p-1 md:flex">
+                  <nav className="hidden items-center gap-1 rounded-2xl bg-[#f3f6f2] p-1 lg:flex">
                     {TABS.map((tab) => {
                       const active = activeTab === tab.id;
                       return (
@@ -322,7 +355,7 @@ export default function App() {
                   </nav>
                 )}
 
-                {/* Quick Emergency & Disguise Controls (NO Hold-for-SOS, NO Fake Call) */}
+                {/* Quick Safety Utilities (NO Hold-for-SOS, NO Fake Call; Includes Tap SOS & ERSS 112) */}
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
@@ -338,7 +371,7 @@ export default function App() {
                     onClick={(e) => {
                       if (!/Mobi|Android|iPhone/i.test(navigator.userAgent)) {
                         e.preventDefault();
-                        handleInstantSOS('ERSS 112 Direct Dispatch');
+                        handleInstantSOS('ERSS 112 Direct Helpline');
                       }
                     }}
                     className="inline-flex items-center gap-1 rounded-xl border border-[#cde0ce] bg-[#eaf1ea] px-2.5 py-1.5 text-xs font-bold text-[#18231b] hover:bg-[#dce8dc]"
@@ -350,26 +383,12 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setCalculatorMode((v) => !v)}
-                    title="Calculator Disguise"
                     className="inline-flex items-center gap-1 rounded-xl border border-[#d5ded5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#18231b] hover:bg-[#f3f6f2]"
                   >
                     <Calculator className="h-3.5 w-3.5 text-[#2e4734]" />
                     <span className="hidden sm:inline">
-                      {calculatorMode ? 'Exit Disguise' : 'Disguise'}
+                      {calculatorMode ? 'Exit Calculator' : 'Calculator Disguise'}
                     </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowLogDrawer(true)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[#d5ded5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#18231b] hover:bg-[#f3f6f2]"
-                  >
-                    <Activity className="h-3.5 w-3.5 text-[#2e4734]" />
-                    {logs.length > 0 && (
-                      <span className="rounded-full bg-[#2e4734] px-1.5 text-[10px] text-white">
-                        {logs.length}
-                      </span>
-                    )}
                   </button>
 
                   <button
@@ -384,7 +403,7 @@ export default function App() {
               </div>
             </header>
 
-            {/* Instant SOS Confirmation Modal */}
+            {/* Instant SOS Modal */}
             {showSOSConfirm && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101812]/50 p-4 backdrop-blur-sm">
                 <div className="w-full max-w-md rounded-3xl border border-[#dce4dc] bg-white p-5 shadow-2xl">
@@ -420,7 +439,7 @@ export default function App() {
 
             {/* Toast Notification */}
             {toast && (
-              <div className="fixed bottom-20 left-1/2 z-40 w-[92%] max-w-md -translate-x-1/2 md:bottom-6">
+              <div className="fixed bottom-20 left-1/2 z-40 w-[92%] max-w-md -translate-x-1/2 lg:bottom-6">
                 <div
                   className={`flex items-start justify-between gap-2 rounded-2xl border px-4 py-3 text-xs shadow-xl ${
                     toast.tone === 'danger'
@@ -445,8 +464,8 @@ export default function App() {
               </div>
             )}
 
-            {/* Main Content */}
-            <main className="mx-auto max-w-6xl px-4 py-5 pb-24 md:pb-8">
+            {/* Main Page Content */}
+            <main className="mx-auto max-w-7xl px-4 py-6 pb-24 lg:pb-10">
               {calculatorMode ? (
                 <CalculatorDisguise
                   normalPin={user.normalPin}
@@ -465,6 +484,18 @@ export default function App() {
                 />
               ) : (
                 <>
+                  {activeTab === 'home' && (
+                    <HomeTab
+                      user={user}
+                      activeTrip={activeTrip}
+                      escalationStage={escalationStageNum}
+                      onGoToTravel={() => setActiveTab('travel')}
+                      onGoToCommunity={() => setActiveTab('community')}
+                      onGoToPrivacy={() => setActiveTab('settings')}
+                      onOpenSafetyCard={() => setShowSafetyCard(true)}
+                      onDial112={() => handleInstantSOS('ERSS 112 Helpline')}
+                    />
+                  )}
                   {activeTab === 'travel' && (
                     <TravelTab
                       user={user}
@@ -474,50 +505,33 @@ export default function App() {
                       onExtendTrip={handleExtendTrip}
                       onInstantSOS={handleInstantSOS}
                       onCovertSOS={handleCovertSOS}
+                      onOpenCalculator={() => setCalculatorMode(true)}
+                      onGoToSafeSpots={() => setActiveTab('community')}
+                      onStopAndWipeTrip={handleStopAndWipeTrip}
+                      onAdvanceGPS={handleAdvanceGPS}
                       onSimulateStage={handleSimulateStage}
                       escalationState={escalationState}
-                      onPrimaryContactDecision={handlePrimaryContactDecision}
                       batteryLevel={batteryLevel}
                       onSimulateLowBattery={handleSimulateLowBattery}
                       smartSignals={smartSignals}
                       onToggleSmartSignal={handleToggleSmartSignal}
                       liveCoords={liveCoords}
-                      homeLocation={homeLocation}
-                      onChangeHomeLocation={(loc) => {
-                        setHomeLocation(loc);
-                        pushLog(`Vashi Home pin updated to ${loc.label}.`, 'info');
-                      }}
+                      safeSpots={safeSpots}
                       reports={reports}
                       onUpdateVoiceLanguage={(lang) =>
                         handleUpdateUser({ ...user, voiceLanguage: lang })
                       }
                     />
                   )}
-                  {activeTab === 'map' && (
-                    <MapTab
-                      reports={reports}
-                      homeLocation={homeLocation}
-                      onChangeHomeLocation={(loc) => {
-                        setHomeLocation(loc);
-                        pushLog(`Vashi Home pin updated to ${loc.label}.`, 'info');
-                      }}
-                    />
-                  )}
                   {activeTab === 'community' && (
                     <CommunityTab
                       reports={reports}
+                      safeSpots={safeSpots}
                       onAddReport={handleAddReport}
+                      onAddSafeSpot={handleAddSafeSpot}
                       onCorroborate={handleCorroborate}
                       onMarkClear={handleMarkClear}
-                      onVerifyTrusted={handleVerifyTrusted}
-                    />
-                  )}
-                  {activeTab === 'offline' && (
-                    <OfflineTab
-                      user={user}
-                      liveCoords={liveCoords}
-                      batteryLevel={batteryLevel}
-                      onLogAction={(msg) => pushLog(msg, 'info')}
+                      onToggleVerify={handleToggleVerify}
                     />
                   )}
                   {activeTab === 'settings' && (
@@ -536,13 +550,24 @@ export default function App() {
                       onLogout={handleLogout}
                     />
                   )}
+                  {activeTab === 'portal' && (
+                    <TrustedPortalTab
+                      user={user}
+                      activeTrip={activeTrip}
+                      liveCoords={liveCoords}
+                      batteryLevel={batteryLevel}
+                      escalationState={escalationState}
+                      onPrimaryContactDecision={handlePrimaryContactDecision}
+                      logs={logs}
+                    />
+                  )}
                 </>
               )}
             </main>
 
             {/* Mobile Bottom Navigation */}
             {!calculatorMode && (
-              <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#d5ded5] bg-white/95 backdrop-blur-md md:hidden">
+              <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#d5ded5] bg-white/95 backdrop-blur-md lg:hidden">
                 <div className="mx-auto grid max-w-lg grid-cols-5 px-1 py-1.5">
                   {TABS.map((tab) => {
                     const Icon = tab.icon;
@@ -557,7 +582,7 @@ export default function App() {
                         }`}
                       >
                         <Icon className="h-4 w-4" />
-                        <span>{tab.label}</span>
+                        <span className="truncate max-w-[68px]">{tab.label.split(' ')[0]}</span>
                       </button>
                     );
                   })}
@@ -565,56 +590,14 @@ export default function App() {
               </nav>
             )}
 
-            {/* Dispatch Audit Log Drawer */}
-            {showLogDrawer && (
-              <div className="fixed inset-0 z-50 flex justify-end bg-[#101812]/45 backdrop-blur-xs">
-                <div className="flex h-full w-full max-w-md flex-col border-l border-[#dce4dc] bg-white p-5 shadow-2xl">
-                  <div className="mb-4 flex items-center justify-between">
-                    <div>
-                      <h3 className="font-serif-display text-base font-bold text-[#18231b]">
-                        Live Dispatch &amp; Escalation Log
-                      </h3>
-                      <p className="text-xs text-[#4f6152]">
-                        Real-time SOS &amp; check-in audit trail
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowLogDrawer(false)}
-                      className="rounded-xl border border-[#d5ded5] bg-[#f8faf7] p-2 text-[#18231b]"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  <div className="flex-1 space-y-2 overflow-y-auto">
-                    {logs.length === 0 ? (
-                      <p className="rounded-2xl border border-[#dce4dc] bg-[#f8faf7] p-4 text-xs text-[#4f6152]">
-                        No dispatch events yet. Trigger SOS, covert phrase, or a check-in to view
-                        live logs.
-                      </p>
-                    ) : (
-                      logs.map((log) => (
-                        <div
-                          key={log.id}
-                          className={`rounded-2xl border px-3.5 py-2.5 text-xs ${
-                            log.tone === 'danger'
-                              ? 'border-[#f2c4c4] bg-[#fdf2f2] text-[#9f2323]'
-                              : log.tone === 'warning'
-                                ? 'border-amber-300 bg-amber-50 text-amber-900'
-                                : 'border-[#dce4dc] bg-[#f8faf7] text-[#18231b]'
-                          }`}
-                        >
-                          <span className="mr-1.5 font-mono text-[10px] text-[#5c6d5f]">
-                            [{log.time}]
-                          </span>
-                          {log.title}
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </div>
+            {showSafetyCard && (
+              <SafetyCardModal
+                user={user}
+                liveCoords={liveCoords}
+                batteryLevel={batteryLevel}
+                onClose={() => setShowSafetyCard(false)}
+                onLogAction={(msg) => pushLog(msg, 'info')}
+              />
             )}
 
             {showPitchDeck && <PitchDeckModal onClose={() => setShowPitchDeck(false)} />}

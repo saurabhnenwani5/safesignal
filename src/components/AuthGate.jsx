@@ -24,7 +24,7 @@ const DEMO_SIGNUP_DATA = {
   normalPin: '2580',
   duressPin: '9999',
   voiceLanguage: 'en',
-  safeZone: 'Fr. Agnel Polytechnic (Sec 9A) & Vashi Home',
+  safeZone: 'Fergusson College Road & Koregaon Park, Pune',
   primaryContact: {
     name: 'Meera Deshmukh',
     relation: 'Mother (Primary)',
@@ -109,7 +109,7 @@ export default function AuthGate({ onAuthenticated, onOpenPitchDeck }) {
   const [normalPin, setNormalPin] = useState('');
   const [duressPin, setDuressPin] = useState('');
   const [voiceLanguage, setVoiceLanguage] = useState('en');
-  const [safeZone, setSafeZone] = useState('Fr. Agnel Polytechnic (Sec 9A), Vashi');
+  const [safeZone, setSafeZone] = useState('Fergusson College Road, Pune');
   const [primaryContact, setPrimaryContact] = useState({ ...EMPTY_CONTACT });
   const [secondaryContacts, setSecondaryContacts] = useState([
     { ...EMPTY_CONTACT },

@@ -1,5 +1,5 @@
 export const TIMING_PRESETS = [
-  { id: 'quick', label: 'Quick', firstDelayMin: 5, allDelayMin: 10, desc: 'Short Vashi hop' },
+  { id: 'quick', label: 'Quick', firstDelayMin: 5, allDelayMin: 10, desc: 'Short city trip' },
   { id: 'standard', label: 'Standard', firstDelayMin: 10, allDelayMin: 20, desc: 'Daily commute' },
   { id: 'relaxed', label: 'Relaxed', firstDelayMin: 20, allDelayMin: 40, desc: 'Peak traffic' },
   { id: 'custom', label: 'Custom', firstDelayMin: 12, allDelayMin: 25, desc: '2–60 min flexible' },
@@ -11,229 +11,313 @@ export const VOICE_LANGUAGES = [
   { code: 'mr', label: 'Marathi', native: 'मराठी' },
 ];
 
-// Real Vashi, Navi Mumbai Geographic Bounds & Key Anchors
-export const VASHI_CENTER = [19.0705, 72.9982];
-export const VASHI_BOUNDS = [
-  [19.055, 72.984], // Southwest Vashi (near Vashi Creek / Palm Beach South)
-  [19.089, 73.014], // Northeast Vashi (Sector 9A / Kopri / Highway edge)
+// Pune, India Geographic Anchors & Bounding Box
+export const PUNE_CENTER = [18.5222, 73.8409];
+export const PUNE_BOUNDS = [
+  [18.455, 73.765],
+  [18.585, 73.945],
 ];
 
-export const AGNEL_ORIGIN = {
-  name: 'Fr. Agnel Polytechnic, Sector 9A, Vashi',
-  shortName: 'Agnel Polytechnic (Sec 9A)',
-  lat: 19.0751,
-  lng: 72.9917,
-};
-
-export const VASHI_HOME_PRESETS = [
-  { id: 'sec17', label: 'Home — Sector 17, Vashi', lat: 19.0695, lng: 72.9993 },
-  { id: 'sec14', label: 'Home — Sector 14, Vashi', lat: 19.0760, lng: 73.0030 },
-  { id: 'sec15', label: 'Home — Sector 15, Vashi', lat: 19.0730, lng: 73.0060 },
-  { id: 'sec9a', label: 'Home — Sector 9A (Juhu Nagar), Vashi', lat: 19.0758, lng: 72.9968 },
-  { id: 'sec3', label: 'Home — Sector 3, Vashi', lat: 19.0642, lng: 73.0020 },
+export const PUNE_LANDMARKS = [
+  { id: 'fc-road', name: 'Fergusson College Road, Pune', lat: 18.5222, lng: 73.8409 },
+  { id: 'kp-lane5', name: 'Koregaon Park Lane 5, Pune', lat: 18.5362, lng: 73.8939 },
+  { id: 'shivajinagar', name: 'Shivajinagar Bus Stand, Pune', lat: 18.5314, lng: 73.8446 },
+  { id: 'kothrud', name: 'Kothrud Depot, Pune', lat: 18.5074, lng: 73.8077 },
+  { id: 'pune-station', name: 'Pune Railway Station', lat: 18.5289, lng: 73.8744 },
+  { id: 'mg-road', name: 'MG Road, Camp, Pune', lat: 18.5167, lng: 73.8794 },
+  { id: 'jm-road', name: 'JM Road, Pune', lat: 18.5204, lng: 73.8467 },
+  { id: 'deccan', name: 'Deccan Gymkhana, Pune', lat: 18.5158, lng: 73.8415 },
 ];
 
-// Dynamically builds 3 Vashi-only routes from Fr. Agnel Polytechnic Vashi to chosen Home in Vashi
-export function buildVashiRoutes(homeCoords) {
-  const start = [AGNEL_ORIGIN.lat, AGNEL_ORIGIN.lng];
-  const end = [homeCoords.lat, homeCoords.lng];
+export const PUNE_PRESET_ROUTES = [
+  {
+    id: 'fc-kp',
+    label: 'FC Road → Koregaon Park',
+    originName: 'Fergusson College Road, Pune',
+    originLat: 18.5222,
+    originLng: 73.8409,
+    destName: 'Koregaon Park Lane 5, Pune',
+    destLat: 18.5362,
+    destLng: 73.8939,
+    durationMin: 22,
+  },
+  {
+    id: 'shivaji-kothrud',
+    label: 'Shivajinagar → Kothrud Stand',
+    originName: 'Shivajinagar Bus Stand, Pune',
+    originLat: 18.5314,
+    originLng: 73.8446,
+    destName: 'Kothrud Depot, Pune',
+    destLat: 18.5074,
+    destLng: 73.8077,
+    durationMin: 25,
+  },
+  {
+    id: 'station-camp',
+    label: 'Pune Junction → MG Road Camp',
+    originName: 'Pune Railway Station',
+    originLat: 18.5289,
+    originLng: 73.8744,
+    destName: 'MG Road, Camp, Pune',
+    destLat: 18.5167,
+    destLng: 73.8794,
+    durationMin: 15,
+  },
+];
 
-  return [
-    {
-      id: 'route-safe',
-      name: 'Agnel Polytechnic → Sector 10A / 17 Main Road → Home',
-      distance: '1.6 km',
-      etaMin: 8,
-      status: 'Fewer reports',
-      tone: 'emerald',
-      safetyScore: 93,
-      lighting: 'Bright NMMC LED Avenue',
-      verifiedPatrol: 'Vashi Traffic Chowki + CCTV',
-      summary: 'Well-lit main Sector 9A → Sector 17 corridor with active shops & regular patrol.',
-      latLngs: [
-        start,
-        [19.0752, 72.9946],
-        [19.0736, 72.9972],
-        [19.0710, 72.9988],
-        end,
-      ],
-    },
-    {
-      id: 'route-caution',
-      name: 'Agnel Polytechnic → Juhu Nagar Internal Lane → Home',
-      distance: '1.3 km',
-      etaMin: 6,
-      status: 'Proceed with caution',
-      tone: 'amber',
-      safetyScore: 63,
-      lighting: '2 dim stretches near Sec 9A lane',
-      verifiedPatrol: 'Quiet residential cut-through',
-      summary: 'Shorter internal Vashi lane; 2 active lighting/auto reports logged this evening.',
-      latLngs: [
-        start,
-        [19.0758, 72.9968],
-        [19.0742, 73.0005],
-        end,
-      ],
-    },
-    {
-      id: 'route-unknown',
-      name: 'Agnel Polytechnic → Mini Seashore / Holding Pond Edge → Home',
-      distance: '1.9 km',
-      etaMin: 11,
-      status: 'Not enough data',
-      tone: 'slate',
-      safetyScore: null,
-      lighting: 'Unverified promenade lighting',
-      verifiedPatrol: 'Low late-evening check-in count',
-      summary: 'Insufficient recent commuter safety telemetry along the outer lakeside edge.',
-      latLngs: [
-        start,
-        [19.0769, 72.9901],
-        [19.0708, 72.9922],
-        [19.0672, 72.9964],
-        end,
-      ],
-    },
-  ];
+export function haversineKm(lat1, lng1, lat2, lng2) {
+  const toRad = (d) => (d * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-// Two benign everyday cover-phrase sets in both English and Hindi for AI Multilingual Phrase Detection
-export const COVERT_PHRASE_PAIRS = [
-  {
-    id: 'phrase-yoghurt',
-    tag: 'Cover Phrase 1 • Grocery / Dairy',
-    intent: 'COVERT_SOS_IMMEDIATE',
-    confidence: 98.4,
-    options: [
-      {
-        lang: 'en',
-        langLabel: 'English',
-        text: "Yes, I'll bring in yoghurt",
-      },
-      {
-        lang: 'hi',
-        langLabel: 'हिन्दी (Hindi)',
-        text: 'हाँ, मैं दही ले आऊँगा',
-      },
-    ],
-  },
-  {
-    id: 'phrase-bread',
-    tag: 'Cover Phrase 2 • Errand / Home',
-    intent: 'COVERT_SOS_IMMEDIATE',
-    confidence: 97.9,
-    options: [
-      {
-        lang: 'en',
-        langLabel: 'English',
-        text: "Yes, I'm picking up fresh bread on the way",
-      },
-      {
-        lang: 'hi',
-        langLabel: 'हिन्दी (Hindi)',
-        text: 'हाँ, मैं रास्ते से ताज़ा ब्रेड ले आ रहा हूँ',
-      },
-    ],
-  },
-];
+export function evaluateCorridor(origin, destination, reports) {
+  if (!origin || !destination) {
+    return {
+      status: 'Not enough data',
+      tone: 'slate',
+      distanceLabel: '-- km',
+      summary: 'Pick an origin and destination to score community reports along the corridor.',
+    };
+  }
+  const dist = haversineKm(origin.lat, origin.lng, destination.lat, destination.lng);
+  const midLat = (origin.lat + destination.lat) / 2;
+  const midLng = (origin.lng + destination.lng) / 2;
 
-export const NEAREST_HELP_POINTS = [
+  const nearbyNeg = reports.filter((r) => {
+    if (r.status === 'Cleared' || r.category === 'Verified Safe Corridor') return false;
+    const d1 = haversineKm(origin.lat, origin.lng, r.lat, r.lng);
+    const d2 = haversineKm(destination.lat, destination.lng, r.lat, r.lng);
+    const dMid = haversineKm(midLat, midLng, r.lat, r.lng);
+    return Math.min(d1, d2, dMid) <= Math.max(1.8, dist * 0.6);
+  });
+
+  if (nearbyNeg.length >= 2) {
+    return {
+      status: 'Proceed with caution',
+      tone: 'amber',
+      distanceLabel: `${dist.toFixed(2)} km`,
+      summary: `${nearbyNeg.length} active incident report(s) near this corridor. Stick to lit main roads and keep live check-in active.`,
+    };
+  }
+  if (nearbyNeg.length === 1 || dist > 0.2) {
+    return {
+      status: 'Fewer reports',
+      tone: 'emerald',
+      distanceLabel: `${dist.toFixed(2)} km`,
+      summary: 'Verified safe corridor signals nearby with minimal negative incident reports.',
+    };
+  }
+  return {
+    status: 'Not enough data',
+    tone: 'slate',
+    distanceLabel: `${dist.toFixed(2)} km`,
+    summary: 'Short or low-telemetry stretch; share live location with trusted contacts.',
+  };
+}
+
+// Random / Innocuous SOS Phrases in English, Hindi & Marathi (auto-typed on click)
+export const VOICE_PHRASES_BY_LANG = {
+  en: [
+    {
+      id: 'en-yoghurt',
+      text: "Yes, I'll bring in yoghurt",
+      hint: 'Sounds like a normal grocery confirmation',
+    },
+    {
+      id: 'en-stove',
+      text: 'Did I leave the stove on',
+      hint: 'Sounds like a normal household reminder',
+    },
+    {
+      id: 'en-umbrella',
+      text: 'Blue umbrella weather',
+      hint: 'Short, casual phrase for quick trigger',
+    },
+    {
+      id: 'en-parcel',
+      text: 'Keep the green parcel outside',
+      hint: 'Natural delivery instruction phrase',
+    },
+  ],
+  hi: [
+    {
+      id: 'hi-dahi',
+      text: 'हाँ, मैं दही ले आऊँगा',
+      hint: 'Sounds like confirming groceries at home',
+    },
+    {
+      id: 'hi-gas',
+      text: 'क्या मैंने गैस बंद की',
+      hint: 'Sounds like asking about the kitchen stove',
+    },
+    {
+      id: 'hi-chhatri',
+      text: 'नीला छाता मौसम',
+      hint: 'Distinct phrase unlikely in normal chat',
+    },
+    {
+      id: 'hi-dawai',
+      text: 'दवाई का समय हो गया',
+      hint: 'Blends into a casual family call',
+    },
+  ],
+  mr: [
+    {
+      id: 'mr-dahi',
+      text: 'हो, मी दही घेऊन येईन',
+      hint: 'Everyday grocery confirmation in Marathi',
+    },
+    {
+      id: 'mr-gas',
+      text: 'मी गॅस बंद केला का',
+      hint: 'Sounds like an everyday home reminder',
+    },
+    {
+      id: 'mr-chhatri',
+      text: 'निळी छत्री हवामान',
+      hint: 'Distinct phrase easy to catch on mic',
+    },
+    {
+      id: 'mr-kirana',
+      text: 'किराणा यादी तपासा',
+      hint: 'Natural-sounding errand phrase',
+    },
+  ],
+};
+
+export const INITIAL_SAFE_SPOTS = [
   {
-    id: 'hp-1',
-    name: 'Vashi Police Station (Sector 3)',
-    type: 'Police',
-    distance: '1.7 km',
-    eta: '6 min auto',
-    open: '24×7 Open',
-    phone: '112',
-    lat: 19.0634,
-    lng: 73.0031,
-  },
-  {
-    id: 'hp-2',
-    name: 'MGM New Bombay Hospital (Sector 3, Vashi)',
-    type: 'Medical',
-    distance: '1.8 km',
-    eta: '7 min auto',
-    open: '24×7 Trauma & ER',
+    id: 'sp-1',
+    name: 'Apollo 24h Medical & Pharmacy (Canal Road)',
+    type: '24h Medical',
+    open: 'Open 24 Hours',
+    note: 'Brightly lit chemist counter right beside the dark canal stretch; staff & CCTV inside.',
+    lat: 18.5150,
+    lng: 73.8350,
     phone: '108',
-    lat: 19.0638,
-    lng: 73.0036,
   },
   {
-    id: 'hp-3',
-    name: 'Vashi Railway Station & RPF Women Desk',
-    type: 'Safe Zone',
-    distance: '1.5 km',
-    eta: '5 min auto',
-    open: 'Verified Transit Security Hub',
-    phone: '181',
-    lat: 19.0633,
-    lng: 72.9988,
+    id: 'sp-2',
+    name: 'Deccan Gymkhana 24×7 Safe Booth',
+    type: 'Safe Spot',
+    open: 'Open 24 Hours',
+    note: 'Well-lit public kiosk with security guard and seating.',
+    lat: 18.5158,
+    lng: 73.8415,
+    phone: '112',
+  },
+  {
+    id: 'sp-3',
+    name: 'Pune Station Lit Help Desk & MedCare',
+    type: '24h Medical',
+    open: 'Open 24 Hours',
+    note: '24-hour pharmacy and staffed transit help counter.',
+    lat: 18.5289,
+    lng: 73.8744,
+    phone: '112',
+  },
+  {
+    id: 'sp-4',
+    name: 'Ruby Hall 24h Emergency Medical Wing',
+    type: '24h Hospital',
+    open: 'Open 24 Hours',
+    note: 'Main emergency reception open all night with security at gate.',
+    lat: 18.5335,
+    lng: 73.8768,
+    phone: '108',
   },
 ];
 
 export const INITIAL_REPORTS = [
   {
     id: 'rep-1',
-    category: 'Dark Street / Broken Lights',
-    area: 'Sector 9A Holding Pond Lane, Vashi',
-    description: 'Two street lamps out behind Agnel Complex boundary wall; low visibility.',
+    title: 'Aggressive loitering outside closed plaza',
+    category: 'Unsafe Area',
     severity: 'High',
-    ageMinutes: 16,
-    sameHereCount: 6,
+    description: 'Group blocking pedestrian walkway near shuttered complex after 21:30.',
+    ageLabel: '2h ago',
+    sameHereCount: 3,
     looksClearCount: 0,
-    verification: 'Campus Security Verified',
-    distanceMeters: 240,
+    verification: 'unverified',
     status: 'Active',
-    lat: 19.0772,
-    lng: 72.9905,
+    lat: 18.5332,
+    lng: 73.8842,
   },
   {
     id: 'rep-2',
-    category: 'Cab / Auto Behaviour',
-    area: 'Vashi Plaza Auto Stand, Sector 17',
-    description: 'Overcharging & route refusal reported; vehicle info kept private for contacts only.',
+    title: 'Refusal to use meter & detour attempt near junction',
+    category: 'Cab / Auto Concern',
     severity: 'High',
-    ageMinutes: 38,
-    sameHereCount: 3,
-    looksClearCount: 0,
-    verification: 'NGO Verified',
-    distanceMeters: 920,
+    description: 'Auto took unscheduled lane; license plate stored privately for contacts only.',
+    ageLabel: '2h ago',
+    sameHereCount: 11,
+    looksClearCount: 1,
+    verification: 'verified',
     status: 'Active',
-    lat: 19.0695,
-    lng: 72.9993,
+    lat: 18.5285,
+    lng: 73.8548,
   },
   {
     id: 'rep-3',
-    category: 'Suspicious Loitering',
-    area: 'Sector 14 Palm Beach Service Lane, Vashi',
-    description: 'Unlit bus shelter corner after 21:00; commuters advised to stick to main road.',
-    severity: 'Medium',
-    ageMinutes: 84,
-    sameHereCount: 2,
-    looksClearCount: 1,
-    verification: 'Community Corroborated',
-    distanceMeters: 1180,
+    title: 'Streetlights out along canal footpath',
+    category: 'Dark Street',
+    severity: 'High',
+    description: 'Four consecutive street lamps out; use Apollo 24h Medical side road instead.',
+    ageLabel: '3h ago',
+    sameHereCount: 7,
+    looksClearCount: 0,
+    verification: 'verified',
     status: 'Active',
-    lat: 19.0760,
-    lng: 73.0030,
+    lat: 18.5142,
+    lng: 73.8332,
   },
   {
     id: 'rep-4',
-    category: 'Infrastructure Hazard',
-    area: 'Vashi Station Subway Exit, Sector 30A',
-    description: 'Waterlogging cleared by NMMC team; footpath lighting restored.',
+    title: 'Well-lit evening corridor on JM Road',
+    category: 'Verified Safe Corridor',
     severity: 'Low',
-    ageMinutes: 175,
-    sameHereCount: 1,
+    description: 'High pedestrian activity, open cafes, and visible police beat patrol.',
+    ageLabel: '5h ago',
+    sameHereCount: 14,
     looksClearCount: 4,
-    verification: 'Local Authority',
-    distanceMeters: 1490,
+    verification: 'verified',
+    status: 'Active',
+    lat: 18.5204,
+    lng: 73.8467,
+  },
+  {
+    id: 'rep-5',
+    title: 'Broken sidewalk & flooded underpass',
+    category: 'Infrastructure',
+    severity: 'Medium',
+    description: 'Uneven pavement forces pedestrians onto main carriageway.',
+    ageLabel: '6h ago',
+    sameHereCount: 2,
+    looksClearCount: 1,
+    verification: 'unverified',
+    status: 'Active',
+    lat: 18.5245,
+    lng: 73.8640,
+  },
+  {
+    id: 'rep-6',
+    title: 'Dim lighting behind college back gate',
+    category: 'Dark Street',
+    severity: 'Low',
+    description: 'Guard post light repaired and corridor reported clear tonight.',
+    ageLabel: '14h ago',
+    sameHereCount: 4,
+    looksClearCount: 6,
+    verification: 'cleared',
     status: 'Cleared',
-    lat: 19.0633,
-    lng: 72.9988,
+    lat: 18.5210,
+    lng: 73.8375,
   },
 ];
 
@@ -255,7 +339,7 @@ export const OFFICIAL_REFERENCES = [
   },
   {
     title: 'OpenStreetMap',
-    desc: 'Open-source geographic mapping data & Vashi street network.',
+    desc: 'Open-source geographic mapping data & Pune street network.',
     url: 'https://www.openstreetmap.org/',
   },
   {
@@ -270,31 +354,25 @@ export const REFINED_CHALLENGES = [
     challenge: 'Mobile Power Loss & Network Dead Zones',
     legacyConcern: 'Device-only timers fail if battery dies or cellular signal drops.',
     mitigation:
-      'Hybrid Server-Side Watchdog + 15% Battery SMS Breadcrumb: Once a trip begins, the escalation deadline lives on the server watchdog—so contacts are still alerted if the phone shuts off. At 15% battery or offline, cached GPS breadcrumbs and pre-formatted SMS SOS triggers keep protection active.',
+      'Hybrid Server-Side Watchdog + 14% Battery SMS Breadcrumb: Escalation lives on the server watchdog—so contacts still get your last location, age, and 150m search circle if your phone shuts off.',
   },
   {
     challenge: 'False Alarms vs. Urgent Intervention',
     legacyConcern: 'Missed check-ins may happen due to traffic rather than danger.',
     mitigation:
-      '2-Tier Escalation & 2-Signal Smart Journey Rule: First delay notifies only the Primary Contact to verify via call before alerting everyone. Movement anomalies require two independent signals (e.g., route drift + unscheduled stop) and trigger a private self-check first.',
+      '2-Tier Escalation & 2-Signal Smart Journey Rule: Contact 1 verifies via call before alerting everyone; route drift + unscheduled stop prompt a private self-check first.',
   },
   {
     challenge: 'Preventing Crowdsourced Misuse & Vigilantism',
     legacyConcern: 'Open reporting could be abused for spam, false claims, or doxxing.',
     mitigation:
-      'Zero Public Plates + Anti-Burst Anomaly Shield: License plates remain strictly encrypted for emergency contacts. Burst rate-limiting, temporal confidence decay, "Looks clear now" resolution, and Trusted Network (Campus/NGO/Authority) verification prevent unverified accusations.',
+      'Zero Public Plates + Moderator Verification: License plates remain encrypted for contacts; burst rate-limiting, ageing decay, and "Looks clear now" prevent misinformation.',
   },
   {
     challenge: 'Responsible Official Dispatch Integration',
     legacyConcern: 'Automated calls to police risk false-dispatch penalties.',
     mitigation:
-      'Consent-First ERSS 112 Handoff: SafeSignal never auto-dials 112 silently on a missed timer; instead, it provides instant one-tap ERSS 112 dialing alongside structured GPS/trip summaries for rapid human dispatch.',
-  },
-  {
-    challenge: 'Covert Triggering Under Coercion',
-    legacyConcern: 'An attacker forcing a user to unlock or cancel alerts.',
-    mitigation:
-      'Duress PIN Calculator Disguise & Multilingual Phrase AI: Entering the Duress PIN executes a harmless decoy wipe while silently alerting all contacts; benign everyday English/Hindi phrases trigger silent covert SOS.',
+      'Consent-First ERSS 112 Handoff: Never auto-dials 112 silently on a missed timer; provides instant one-tap ERSS 112 & NCW 181 dialing alongside verified contact escalation.',
   },
 ];
 
@@ -302,21 +380,21 @@ export const FUTURE_SCOPE_ITEMS = [
   {
     title: 'AI-Guided Fake Call Escape',
     badge: 'Moved to Roadmap',
-    desc: 'Context-aware simulated incoming call screen with realistic conversational voice synthesis to help users exit uncomfortable social or transit situations discreetly without escalating confrontation.',
+    desc: 'Context-aware simulated incoming call screen with realistic conversational voice synthesis to exit uncomfortable situations discreetly without confrontation.',
   },
   {
     title: 'Bluetooth Low Energy (BLE) Mesh Relay',
     badge: 'Zero-Network Resilience',
-    desc: 'Peer-to-peer encrypted SOS packet hopping across nearby SafeSignal devices inside basements, underground metros, or remote stretches with zero cellular reception.',
+    desc: 'Peer-to-peer encrypted SOS packet hopping across nearby SafeSignal devices inside basements or zero-signal stretches.',
   },
   {
     title: 'Wearable & Smartwatch Micro-Gestures',
     badge: 'Hands-Free Hardware',
-    desc: 'Discreet wrist-tap triggers paired with anomalous heart-rate spike correlation for instant covert SOS without touching the phone.',
+    desc: 'Discreet wrist-tap triggers paired with anomalous heart-rate spike correlation for silent SOS.',
   },
   {
     title: 'Direct ERSS 112 & State CAD Webhook API',
     badge: 'GovTech Integration',
-    desc: 'Standardized CapXML / JSON telemetry handoff directly to state ERSS 112 control rooms once verified by user SOS or Duress PIN.',
+    desc: 'Standardized telemetry handoff directly to state ERSS 112 control rooms upon verified SOS.',
   },
 ];

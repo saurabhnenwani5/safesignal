@@ -96,47 +96,58 @@ export function evaluateCorridor(origin, destination, reports) {
     };
   }
   const dist = haversineKm(origin.lat, origin.lng, destination.lat, destination.lng);
-
-  // Explicit verified safe corridor for Fergusson College Road <-> Koregaon Park Lane 5
-  const pairNames = `${origin.name} ${destination.name}`.toLowerCase();
-  const isFcKpCorridor =
-    pairNames.includes('fergusson college road') && pairNames.includes('koregaon park lane 5');
-
-  if (isFcKpCorridor) {
+  if (dist < 0.2) {
     return {
-      status: 'Fewer reports',
-      tone: 'emerald',
+      status: 'Not enough data',
+      tone: 'slate',
       distanceLabel: `${dist.toFixed(2)} km`,
-      summary: 'Verified safe corridor signals nearby with minimal negative incident reports.',
+      summary: 'Origin and destination are too close to evaluate a travel corridor.',
     };
   }
 
-  const nearbyNeg = reports.filter((r) => {
-    if (r.status === 'Cleared' || r.category === 'Verified Safe Corridor') return false;
-    return pointToSegmentKm(r.lat, r.lng, origin.lat, origin.lng, destination.lat, destination.lng) <= 0.65;
-  });
+  const activeNeg = reports.filter(
+    (r) => r.status !== 'Cleared' && r.category !== 'Verified Safe Corridor'
+  );
 
-  if (nearbyNeg.length >= 2) {
+  // Reports within 0.85 km of the selected Origin -> Destination route segment
+  const corridorHits = activeNeg.filter(
+    (r) => pointToSegmentKm(r.lat, r.lng, origin.lat, origin.lng, destination.lat, destination.lng) <= 0.85
+  );
+  const highHits = corridorHits.filter((r) => r.severity === 'High');
+
+  if (highHits.length >= 1 || corridorHits.length >= 2) {
     return {
       status: 'Proceed with caution',
       tone: 'amber',
       distanceLabel: `${dist.toFixed(2)} km`,
-      summary: `${nearbyNeg.length} active incident report(s) near this corridor. Stick to lit main roads and keep live check-in active.`,
+      summary: `${corridorHits.length} active incident report(s) near this corridor (${corridorHits[0].title}). Stick to lit main roads and keep live check-in active.`,
     };
   }
-  if (dist > 0.2) {
+
+  // Check whether the route is within Pune's covered reporting area (<= 2.5 km from any report)
+  const minDistToAnyReport = reports.reduce(
+    (best, r) =>
+      Math.min(
+        best,
+        pointToSegmentKm(r.lat, r.lng, origin.lat, origin.lng, destination.lat, destination.lng)
+      ),
+    Infinity
+  );
+
+  if (minDistToAnyReport > 2.5) {
     return {
-      status: 'Fewer reports',
-      tone: 'emerald',
+      status: 'Not enough data',
+      tone: 'slate',
       distanceLabel: `${dist.toFixed(2)} km`,
-      summary: 'Verified safe corridor signals nearby with minimal negative incident reports.',
+      summary: 'Insufficient recent community reports on this outer stretch. Share live check-in with contacts.',
     };
   }
+
   return {
-    status: 'Not enough data',
-    tone: 'slate',
+    status: 'Fewer reports',
+    tone: 'emerald',
     distanceLabel: `${dist.toFixed(2)} km`,
-    summary: 'Short or low-telemetry stretch; share live location with trusted contacts.',
+    summary: 'Verified safe corridor signals nearby with minimal negative incident reports.',
   };
 }
 
@@ -265,8 +276,8 @@ export const INITIAL_REPORTS = [
     looksClearCount: 0,
     verification: 'unverified',
     status: 'Active',
-    lat: 18.5332,
-    lng: 73.8842,
+    lat: 18.5228,
+    lng: 73.8768,
   },
   {
     id: 'rep-2',
@@ -279,8 +290,8 @@ export const INITIAL_REPORTS = [
     looksClearCount: 1,
     verification: 'verified',
     status: 'Active',
-    lat: 18.5285,
-    lng: 73.8548,
+    lat: 18.5210,
+    lng: 73.8280,
   },
   {
     id: 'rep-3',
@@ -294,7 +305,7 @@ export const INITIAL_REPORTS = [
     verification: 'verified',
     status: 'Active',
     lat: 18.5142,
-    lng: 73.8332,
+    lng: 73.8235,
   },
   {
     id: 'rep-4',
@@ -321,8 +332,8 @@ export const INITIAL_REPORTS = [
     looksClearCount: 1,
     verification: 'unverified',
     status: 'Active',
-    lat: 18.5245,
-    lng: 73.8640,
+    lat: 18.5235,
+    lng: 73.8772,
   },
   {
     id: 'rep-6',

@@ -156,6 +156,7 @@ export default function TravelTab({
   };
 
   const handleLandmarkTextChange = (type, value) => {
+    setSelectedPresetRoute('');
     const match = PUNE_LANDMARKS.find((l) => l.name.toLowerCase() === value.toLowerCase());
     if (type === 'origin') {
       setOrigin((prev) =>
@@ -170,6 +171,7 @@ export default function TravelTab({
 
   const handleMapClick = ({ lat, lng }) => {
     if (!pickMode) return;
+    setSelectedPresetRoute('');
     const label = `Pinned Pune Spot (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
     if (pickMode === 'origin') {
       setOrigin({ name: label, lat, lng });
@@ -552,25 +554,49 @@ export default function TravelTab({
                     <label className="mb-1 block text-xs font-semibold text-[#18231b]">
                       Origin
                     </label>
-                    <input
-                      list="pune-landmarks"
-                      value={origin.name}
-                      onChange={(e) => handleLandmarkTextChange('origin', e.target.value)}
-                      placeholder="Type landmark or click map"
-                      className="w-full rounded-xl border border-[#d5ded5] bg-white px-3.5 py-2.5 text-sm text-[#18231b]"
-                    />
+                    <div className="relative">
+                      <input
+                        list="pune-landmarks"
+                        value={origin.name}
+                        onChange={(e) => handleLandmarkTextChange('origin', e.target.value)}
+                        placeholder="Type landmark or click map"
+                        className="w-full rounded-xl border border-[#d5ded5] bg-white py-2.5 pl-3.5 pr-8 text-sm text-[#18231b]"
+                      />
+                      {origin.name && (
+                        <button
+                          type="button"
+                          title="Clear origin to choose another landmark"
+                          onClick={() => handleLandmarkTextChange('origin', '')}
+                          className="absolute right-2.5 top-2.5 rounded px-1 text-xs font-bold text-[#6c7d6f] hover:text-[#18231b]"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-semibold text-[#18231b]">
                       Destination
                     </label>
-                    <input
-                      list="pune-landmarks"
-                      value={destination.name}
-                      onChange={(e) => handleLandmarkTextChange('destination', e.target.value)}
-                      placeholder="Type landmark or click map"
-                      className="w-full rounded-xl border border-[#d5ded5] bg-white px-3.5 py-2.5 text-sm text-[#18231b]"
-                    />
+                    <div className="relative">
+                      <input
+                        list="pune-landmarks"
+                        value={destination.name}
+                        onChange={(e) => handleLandmarkTextChange('destination', e.target.value)}
+                        placeholder="Type landmark or click map"
+                        className="w-full rounded-xl border border-[#d5ded5] bg-white py-2.5 pl-3.5 pr-8 text-sm text-[#18231b]"
+                      />
+                      {destination.name && (
+                        <button
+                          type="button"
+                          title="Clear destination to choose another landmark"
+                          onClick={() => handleLandmarkTextChange('destination', '')}
+                          className="absolute right-2.5 top-2.5 rounded px-1 text-xs font-bold text-[#6c7d6f] hover:text-[#18231b]"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
 

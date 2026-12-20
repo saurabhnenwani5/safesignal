@@ -12,6 +12,7 @@ import {
   AlertTriangle,
   PhoneCall,
   Calculator,
+  Map,
 } from 'lucide-react';
 import AuthGate from './components/AuthGate';
 import HomeTab from './components/HomeTab';
@@ -21,6 +22,7 @@ import SettingsTab from './components/SettingsTab';
 import TrustedPortalTab from './components/TrustedPortalTab';
 import CalculatorDisguise from './components/CalculatorDisguise';
 import SafetyCardModal from './components/SafetyCardModal';
+import MapConfigModal from './components/MapConfigModal';
 import { INITIAL_REPORTS, INITIAL_SAFE_SPOTS, PUNE_CENTER } from './data/mockData';
 import {
   loadStoredLogs,
@@ -44,6 +46,15 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('home');
   const [showSafetyCard, setShowSafetyCard] = useState(false);
   const [showSOSConfirm, setShowSOSConfirm] = useState(false);
+  const [showMapConfig, setShowMapConfig] = useState(false);
+  const [mapMode, setMapMode] = useState('default'); // 'default' ('Map Key') | 'osm' ('OSM Fallback') | 'google'
+  const [googleMapsKey, setGoogleMapsKey] = useState(() => {
+    try {
+      return localStorage.getItem('safesignal_gmaps_key_v1') || '';
+    } catch {
+      return '';
+    }
+  });
   const [calculatorMode, setCalculatorMode] = useState(false);
 
   const [reports, setReports] = useState(() => loadStoredReports(INITIAL_REPORTS));
@@ -280,6 +291,50 @@ export default function App() {
     setUser(null);
   };
 
+  const handleApplyGoogleKey = (key) => {
+    try {
+      localStorage.setItem('safesignal_gmaps_key_v1', key);
+    } catch {
+      // Ignore
+    }
+    setGoogleMapsKey(key);
+    setShowMapConfig(false);
+
+    // Attempt loading Google Maps JS API; auto-fallback to OSM on failure
+    if (window.google?.maps) {
+      setMapMode('google');
+      pushLog('Google Maps JS API active.', 'success');
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=places`;
+    script.async = true;
+    window.gm_authFailure = () => {
+      setMapMode('osm');
+      pushLog('Google Maps key unauthorized — automatically switched to OpenStreetMap Fallback.', 'warning');
+    };
+    script.onload = () => {
+      if (window.google?.maps) {
+        setMapMode('google');
+        pushLog('Google Maps JS API loaded successfully.', 'success');
+      } else {
+        setMapMode('osm');
+        pushLog('OpenStreetMap Fallback active.', 'info');
+      }
+    };
+    script.onerror = () => {
+      setMapMode('osm');
+      pushLog('Google Maps script blocked/offline — OpenStreetMap Fallback active.', 'warning');
+    };
+    document.head.appendChild(script);
+  };
+
+  const handleUseOsmFallback = () => {
+    setMapMode('osm');
+    setShowMapConfig(false);
+    pushLog('Using OpenStreetMap Fallback via Leaflet.', 'info');
+  };
+
   const escalationStageNum =
     escalationState === 'second_delay' ? 2 : escalationState === 'first_delay' ? 1 : 0;
 
@@ -370,6 +425,21 @@ export default function App() {
                     <PhoneCall className="h-3.5 w-3.5 text-[#2e4734]" />
                     112
                   </a>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowMapConfig(true)}
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#d5ded5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#18231b] hover:bg-[#f3f6f2]"
+                  >
+                    <Map className="h-3.5 w-3.5 text-[#2e4734]" />
+                    <span className="hidden sm:inline">
+                      {mapMode === 'google'
+                        ? 'Google Maps'
+                        : mapMode === 'osm'
+                          ? 'OSM Fallback'
+                          : 'Map Key'}
+                    </span>
+                  </button>
 
                   <button
                     type="button"
@@ -500,6 +570,8 @@ export default function App() {
                       liveCoords={liveCoords}
                       safeSpots={safeSpots}
                       reports={reports}
+                      mapMode={mapMode}
+                      onOpenMapConfig={() => setShowMapConfig(true)}
                       onUpdateVoiceLanguage={(lang) =>
                         handleUpdateUser({ ...user, voiceLanguage: lang })
                       }
@@ -579,6 +651,18 @@ export default function App() {
                 batteryLevel={batteryLevel}
                 onClose={() => setShowSafetyCard(false)}
                 onLogAction={(msg) => pushLog(msg, 'info')}
+              />
+            )}
+
+            {showMapConfig && (
+              <MapConfigModal
+                currentKey={googleMapsKey}
+                onApplyGoogleKey={handleApplyGoogleKey}
+                onUseOsmFallback={handleUseOsmFallback}
+                onClose={() => {
+                  if (mapMode === 'default') setMapMode('osm');
+                  setShowMapConfig(false);
+                }}
               />
             )}
           </>

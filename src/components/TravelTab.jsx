@@ -45,6 +45,8 @@ export default function TravelTab({
   liveCoords,
   safeSpots,
   reports,
+  mapMode,
+  onOpenMapConfig,
   onUpdateVoiceLanguage,
 }) {
   const [selectedPresetRoute, setSelectedPresetRoute] = useState('fc-kp');
@@ -911,9 +913,15 @@ export default function TravelTab({
         <div className="space-y-5 lg:col-span-6">
           <div className="rounded-3xl border border-[#dce4dc] bg-white/95 p-4 shadow-lg backdrop-blur-md">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs text-[#4f6152]">
-                OpenStreetMap preview (Pune · tap buttons on left to pick pins)
-              </span>
+              <button
+                type="button"
+                onClick={onOpenMapConfig}
+                className="text-left text-xs text-[#4f6152] hover:text-[#18231b]"
+              >
+                {mapMode === 'google'
+                  ? 'Google Maps key configured (OpenStreetMap backup ready)'
+                  : 'OpenStreetMap preview (click "OSM Fallback" above to add Google Maps key)'}
+              </button>
               <div className="flex items-center gap-1.5">
                 <span className="rounded-full border border-[#cde0ce] bg-[#eaf1ea] px-2.5 py-0.5 text-[11px] font-semibold text-[#2e4734]">
                   Device Status: Online
